@@ -1,6 +1,6 @@
 # Xsky 웹 게임
 - 로컬 실행: `npm ci && npm start` → http://localhost:8080
-- Render: New → Blueprint → 이 저장소 선택. `SITE_URL`은 비워 두고, 도메인을 연결한 뒤 `https://내도메인`으로 바꿉니다.
+- Render: New → Blueprint → 이 저장소 선택. 도메인을 연결한 뒤에는 환경 변수 `SITE_URL=https://내도메인`을 추가합니다.
 - 구글 등록: Search Console의 HTML 태그 값을 환경 변수 `GOOGLE_SITE_VERIFICATION`에 넣습니다.
 - `public/`은 Godot 프로젝트의 'Web' 내보내기 결과입니다.
 

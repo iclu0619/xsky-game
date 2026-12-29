@@ -8,6 +8,3 @@ services:
     envVars:
       - key: TRUST_PROXY
         value: "1"
-      # after connecting a domain, set this to https://your-domain
-      - key: SITE_URL
-        sync: false
