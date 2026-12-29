@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: xsky-game
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /healthz
+    envVars:
+      - key: TRUST_PROXY
+        value: "1"
+      # after connecting a domain, set this to https://your-domain
+      - key: SITE_URL
+        sync: false
