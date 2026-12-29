@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xsky 계정</title><meta name="robots" content="noindex, follow"><link rel="icon" type="image/png" href="../icon-192.png">
+<style>:root{--night:#21151f;--sand:#f6e3d3;--muted:#cfb3ab;--lamp:#ffc24a}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--night);color:var(--sand);font:1rem/1.7 "Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;word-break:keep-all}a{color:var(--lamp)}:focus-visible{outline:3px solid #fff;outline-offset:2px}h1{font-size:2rem;letter-spacing:-.02em;margin:0 0 1rem}h2{font-size:1.2rem;margin:2rem 0 .4rem}
+main{max-width:26rem;margin:auto;padding:3rem 1.25rem}
+label{display:block;margin:0 0 1rem}input:not([type=checkbox]){display:block;width:100%;margin-top:.25rem;padding:.7rem .8rem;font:inherit;color:var(--sand);background:#ffffff12;border:1px solid #ffffff52;border-radius:.4rem}
+button{font:inherit;cursor:pointer}button:disabled{opacity:.55}
+.main,.google{display:block;width:100%;min-height:3rem;border-radius:.4rem;border:0;font-weight:700;background:var(--lamp);color:#2a1600;text-align:center;text-decoration:none;padding:.6rem}
+.google{background:#fff;color:#1f1f1f;margin-top:.75rem;font-weight:600}
+.link{background:none;border:0;padding:.5rem 0;margin-right:1.25rem;color:var(--lamp);text-decoration:underline}
+.home{display:inline-block;margin-bottom:2rem}#msg{min-height:1.7rem;margin:0 0 1rem}#msg.bad{color:#ffab9c}.muted{color:var(--muted)}details{margin-top:2.5rem;border-top:1px solid #ffffff1f;padding-top:1rem}summary{cursor:pointer}
+</style></head><body><main>
+<a class="home" href="../">Xsky 처음으로</a>
+<p id="msg" role="status"></p>
+<section data-view id="off" hidden><h1>계정 기능을 준비하고 있어요</h1><p>지금도 가입 없이 모든 비행을 즐길 수 있습니다.</p><a class="main" href="../play/">비행하기</a></section>
+<section data-view id="signin" hidden><h1>로그인</h1>
+<form id="f-in"><label>이메일<input id="in-mail" type="email" autocomplete="email" required></label><label>비밀번호<input id="in-pw" type="password" autocomplete="current-password" required></label><button class="main">로그인</button></form>
+<button class="google" type="button">Google로 로그인</button>
+<p><button class="link" data-go="signup" type="button">계정 만들기</button><button class="link" data-go="reset" type="button">비밀번호 찾기</button></p>
+<p class="muted">처음 Google로 로그인하면 계정이 만들어지며 <a href="../privacy/">개인정보 처리방침</a>이 적용됩니다. 만 14세 이상만 가입할 수 있습니다.</p></section>
+<section data-view id="signup" hidden><h1>계정 만들기</h1>
+<p>커리어, 보유 기체, 로그북을 계정에 저장해 다른 기기에서 이어서 할 수 있습니다.</p>
+<form id="f-up"><label>조종사 이름<input id="up-name" maxlength="16" autocomplete="nickname" required></label><label>이메일<input id="up-mail" type="email" autocomplete="email" required></label><label>비밀번호 (8자 이상)<input id="up-pw" type="password" minlength="8" autocomplete="new-password" required></label>
+<label><input id="up-age" type="checkbox" required> 만 14세 이상이며 <a href="../privacy/">개인정보 처리방침</a>을 확인했습니다.</label><button class="main">계정 만들기</button></form>
+<button class="google" data-new="1" type="button">Google로 계속하기</button>
+<p><button class="link" data-go="signin" type="button">이미 계정이 있어요</button></p></section>
+<section data-view id="reset" hidden><h1>비밀번호 찾기</h1><form id="f-reset"><label>가입한 이메일<input id="re-mail" type="email" autocomplete="email" required></label><button class="main">재설정 메일 받기</button></form><p><button class="link" data-go="signin" type="button">로그인으로 돌아가기</button></p></section>
+<section data-view id="profile" hidden><h1 id="who"></h1><p id="mail" class="muted"></p><p id="cloud"></p>
+<a class="main" href="../play/">비행하기</a>
+<p><button class="link" id="out" type="button">로그아웃</button><button class="link" id="verify" type="button">이메일 확인 메일 다시 받기</button></p>
+<details><summary>계정 삭제</summary><p>계정과 클라우드에 저장된 기록이 바로 삭제되며 되돌릴 수 없습니다.</p><form id="f-del"><label id="delpw">비밀번호<input id="del-pw" type="password" autocomplete="current-password"></label><button class="link">계정 영구 삭제</button></form></details></section>
+</main><script src="../firebase-config.js"></script><script src="account.js"></script></body></html>

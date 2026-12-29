@@ -1,0 +1,15 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // each player can reach only their own saved game
+    match /users/{uid} {
+      allow get, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['save', 'savedAt', 'updated'])
+        && request.resource.data.keys().hasAll(['save', 'savedAt', 'updated'])
+        && request.resource.data.save is string && request.resource.data.save.size() < 300000
+        && request.resource.data.savedAt is int
+        && request.resource.data.updated == request.time;
+    }
+  }
+}
