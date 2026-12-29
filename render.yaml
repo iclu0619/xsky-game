@@ -1,9 +1,11 @@
 services:
   - type: web
-    name: xsky-game
-    runtime: docker
+    name: playxsky
+    runtime: node
     plan: free
     region: singapore
+    buildCommand: npm ci --omit=dev && gzip -9kf public/play/index.wasm public/play/index.pck public/play/index.js
+    startCommand: node server.js
     healthCheckPath: /healthz
     envVars:
       - key: TRUST_PROXY
