@@ -27,12 +27,20 @@ async function upstream(url, ttl) {
   if (cache.size > 500) for (const [k, v] of cache) if (v.until <= Date.now()) cache.delete(k);
   if (cache.size > 2000) throw new Error('busy');
   if (++fetches > 120) throw new Error('busy');
-  const body = fetch(url, { signal: AbortSignal.timeout(12000) }).then((r) => {
-    if (!r.ok) throw new Error('upstream ' + r.status);
+  const get = async () => {
+    const r = await fetch(url, { signal: AbortSignal.timeout(8000), headers: { 'User-Agent': 'xsky-web/1.0', Accept: '*/*' } });
+    if (!r.ok) throw Object.assign(new Error('upstream ' + r.status), { refused: r.status < 500 });
     return r.text();
+  };
+  // one more try after a network or server error; never after a refusal such as 403 or 429
+  const body = get().catch(async (e) => {
+    if (e.refused) throw e;
+    await new Promise((done) => setTimeout(done, 700));
+    return get();
   });
-  cache.set(url, { until: Date.now() + ttl, body });
-  body.catch(() => cache.delete(url));
+  const entry = { until: Date.now() + ttl, body };
+  cache.set(url, entry);
+  body.catch(() => { entry.until = Date.now() + 5000; });   // leave the service alone for a moment
   return body;
 }
 
@@ -65,8 +73,10 @@ async function api(url, req, res) {
   try {
     const body = await upstream(target, ttl);
     res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' }).end(body);
-  } catch {
-    res.writeHead(502).end();
+  } catch (e) {
+    const why = String(e.cause?.code || e.name + ' ' + e.message).replace(/[^\w .:-]/g, '').slice(0, 80);
+    console.error(target, why);
+    res.writeHead(502, { 'X-Upstream-Error': why }).end();
   }
 }
 
