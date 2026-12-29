@@ -17,7 +17,7 @@ const ADDRESS = process.env.SITE_URL || process.env.RENDER_EXTERNAL_URL;
 const SITE = ADDRESS ? new URL(ADDRESS) : null;
 if (SITE && SITE.protocol !== 'https:' && SITE.hostname !== 'localhost') throw new Error('SITE_URL must start with https://');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.wasm': 'application/wasm',
-  '.pck': 'application/octet-stream', '.png': 'image/png', '.txt': 'text/plain; charset=utf-8' };
+  '.pck': 'application/octet-stream', '.png': 'image/png', '.jpg': 'image/jpeg', '.txt': 'text/plain; charset=utf-8' };
 
 // ---------- weather and traffic
 const cache = new Map();      // url -> { until, body: Promise<string> }
@@ -72,16 +72,13 @@ async function api(url, req, res) {
 
 // ---------- pages search engines read
 const esc = (s) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+const PAGES_URL = 'https://iclu0619.github.io/xsky-game/';
 let page = null;
 function index() {
   if (page) return page;
-  let html = readFileSync(path.join(PUBLIC, 'index.html'), 'utf8').replace('<html lang="en">', '<html lang="ko">')
-    .replace('<title>Xsky</title>', '<title>Xsky - 3D 비행 시뮬레이터</title>');
+  let html = readFileSync(path.join(PUBLIC, 'index.html'), 'utf8');
   let head = '';
-  if (SITE) {
-    head += `<link rel="canonical" href="${SITE.origin}/"><meta property="og:url" content="${SITE.origin}/">`;
-    html = html.replace('content="index.icon.png"', `content="${SITE.origin}/index.icon.png"`);
-  }
+  if (SITE) html = html.replaceAll(PAGES_URL, SITE.origin + '/');
   if (process.env.GOOGLE_SITE_VERIFICATION) {
     head += `<meta name="google-site-verification" content="${esc(process.env.GOOGLE_SITE_VERIFICATION)}">`;
   }
@@ -96,6 +93,7 @@ function text(res, type, body) {
 function file(url, req, res) {
   let rel;
   try { rel = decodeURIComponent(url.pathname); } catch { return res.writeHead(400).end(); }
+  if (rel === '/play') return res.writeHead(301, { Location: 'play/' }).end();
   if (rel.endsWith('/')) rel += 'index.html';
   const full = path.join(PUBLIC, rel);
   if (!full.startsWith(PUBLIC + path.sep) || !existsSync(full) || !statSync(full).isFile()) return res.writeHead(404).end('Not found');
