@@ -1,220 +1,91 @@
 <!DOCTYPE html>
 <html lang="ko">
-	<head>
-		<meta charset="utf-8">
-		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
-		<title>Xsky - 3D 비행 시뮬레이터</title>
-		<style>
-html, body, #canvas {
-	margin: 0;
-	padding: 0;
-	border: 0;
-}
-
-body {
-	color: white;
-	background-color: black;
-	overflow: hidden;
-	touch-action: none;
-}
-
-#canvas {
-	display: block;
-}
-
-#canvas:focus {
-	outline: none;
-}
-
-#status, #status-splash, #status-progress {
-	position: absolute;
-	left: 0;
-	right: 0;
-}
-
-#status, #status-splash {
-	top: 0;
-	bottom: 0;
-}
-
-#status {
-	background-color: #242424;
-	display: flex;
-	flex-direction: column;
-	justify-content: center;
-	align-items: center;
-	visibility: hidden;
-}
-
-#status-splash {
-	max-height: 100%;
-	max-width: 100%;
-	margin: auto;
-}
-
-#status-splash.show-image--false {
-	display: none;
-}
-
-#status-splash.fullsize--true {
-	height: 100%;
-	width: 100%;
-	object-fit: contain;
-}
-
-#status-splash.use-filter--false {
-	image-rendering: pixelated;
-}
-
-#status-progress, #status-notice {
-	display: none;
-}
-
-#status-progress {
-	bottom: 10%;
-	width: 50%;
-	margin: 0 auto;
-}
-
-#status-notice {
-	background-color: #5b3943;
-	border-radius: 0.5rem;
-	border: 1px solid #9b3943;
-	color: #e0e0e0;
-	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
-	line-height: 1.3;
-	margin: 0 2rem;
-	overflow: hidden;
-	padding: 1rem;
-	text-align: center;
-	z-index: 1;
-}
-		</style>
-		<link id="-gd-engine-icon" rel="icon" type="image/png" href="index.icon.png" />
-<link rel="apple-touch-icon" href="index.apple-touch-icon.png"/>
-<meta name="description" content="Xsky - 설치 없이 브라우저에서 즐기는 3D 비행 시뮬레이터. 실제 날씨와 실시간 항공 교통 속에서 세계 106개 공항을 비행하세요."><meta property="og:title" content="Xsky 3D 비행 시뮬레이터"><meta property="og:description" content="실제 날씨와 실시간 항공 교통 속에서 비행하는 무료 웹 게임"><meta property="og:type" content="website"><meta property="og:image" content="https://iclu0619.github.io/xsky-game/index.icon.png">
-	<link rel="canonical" href="https://iclu0619.github.io/xsky-game/"></head>
-	<body>
-		<canvas id="canvas">
-			Your browser does not support the canvas tag.
-		</canvas>
-
-		<noscript>
-			Your browser does not support JavaScript.
-		</noscript>
-
-		<div id="status">
-			<img id="status-splash" class="show-image--true fullsize--true use-filter--true" src="index.png" alt="">
-			<progress id="status-progress"></progress>
-			<div id="status-notice"></div>
-		</div>
-
-		<script src="index.js"></script>
-		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":true,"executable":"index","experimentalVK":true,"fileSizes":{"index.pck":52368524,"index.wasm":39514754},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4};
-const GODOT_THREADS_ENABLED = false;
-const engine = new Engine(GODOT_CONFIG);
-
-(function () {
-	const statusOverlay = document.getElementById('status');
-	const statusProgress = document.getElementById('status-progress');
-	const statusNotice = document.getElementById('status-notice');
-
-	let initializing = true;
-	let statusMode = '';
-
-	function setStatusMode(mode) {
-		if (statusMode === mode || !initializing) {
-			return;
-		}
-		if (mode === 'hidden') {
-			statusOverlay.remove();
-			initializing = false;
-			return;
-		}
-		statusOverlay.style.visibility = 'visible';
-		statusProgress.style.display = mode === 'progress' ? 'block' : 'none';
-		statusNotice.style.display = mode === 'notice' ? 'block' : 'none';
-		statusMode = mode;
-	}
-
-	function setStatusNotice(text) {
-		while (statusNotice.lastChild) {
-			statusNotice.removeChild(statusNotice.lastChild);
-		}
-		const lines = text.split('\n');
-		lines.forEach((line) => {
-			statusNotice.appendChild(document.createTextNode(line));
-			statusNotice.appendChild(document.createElement('br'));
-		});
-	}
-
-	function displayFailureNotice(err) {
-		console.error(err);
-		if (err instanceof Error) {
-			setStatusNotice(err.message);
-		} else if (typeof err === 'string') {
-			setStatusNotice(err);
-		} else {
-			setStatusNotice('An unknown error occurred.');
-		}
-		setStatusMode('notice');
-		initializing = false;
-	}
-
-	const missing = Engine.getMissingFeatures({
-		threads: GODOT_THREADS_ENABLED,
-	});
-
-	if (missing.length !== 0) {
-		if (GODOT_CONFIG['serviceWorker'] && GODOT_CONFIG['ensureCrossOriginIsolationHeaders'] && 'serviceWorker' in navigator) {
-			let serviceWorkerRegistrationPromise;
-			try {
-				serviceWorkerRegistrationPromise = navigator.serviceWorker.getRegistration();
-			} catch (err) {
-				serviceWorkerRegistrationPromise = Promise.reject(new Error('Service worker registration failed.'));
-			}
-			// There's a chance that installing the service worker would fix the issue
-			Promise.race([
-				serviceWorkerRegistrationPromise.then((registration) => {
-					if (registration != null) {
-						return Promise.reject(new Error('Service worker already exists.'));
-					}
-					return registration;
-				}).then(() => engine.installServiceWorker()),
-				// For some reason, `getRegistration()` can stall
-				new Promise((resolve) => {
-					setTimeout(() => resolve(), 2000);
-				}),
-			]).then(() => {
-				// Reload if there was no error.
-				window.location.reload();
-			}).catch((err) => {
-				console.error('Error while registering service worker:', err);
-			});
-		} else {
-			// Display the message as usual
-			const missingMsg = 'Error\nThe following features required to run Godot projects on the Web are missing:\n';
-			displayFailureNotice(missingMsg + missing.join('\n'));
-		}
-	} else {
-		setStatusMode('progress');
-		engine.startGame({
-			'onProgress': function (current, total) {
-				if (current > 0 && total > 0) {
-					statusProgress.value = current;
-					statusProgress.max = total;
-				} else {
-					statusProgress.removeAttribute('value');
-					statusProgress.removeAttribute('max');
-				}
-			},
-		}).then(() => {
-			setStatusMode('hidden');
-		}, displayFailureNotice);
-	}
-}());
-		</script>
-	</body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xsky - 설치 없이 하는 무료 3D 비행 시뮬레이터 게임</title>
+<meta name="description" content="설치 없이 크롬에서 바로 하는 무료 3D 비행 시뮬레이터 Xsky. 인천·김포·제주를 비롯한 세계 110개 공항에서 경비행기부터 4발 화물기까지 17종을 조종해 보세요.">
+<link rel="canonical" href="https://iclu0619.github.io/xsky-game/">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Xsky">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="Xsky - 무료 3D 비행 시뮬레이터">
+<meta property="og:description" content="설치 없이 크롬에서 바로 하는 무료 3D 비행 시뮬레이터 Xsky. 인천·김포·제주를 비롯한 세계 110개 공항에서 경비행기부터 4발 화물기까지 17종을 조종해 보세요.">
+<meta property="og:url" content="https://iclu0619.github.io/xsky-game/">
+<meta property="og:image" content="https://iclu0619.github.io/xsky-game/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#2b1a2b">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "VideoGame", "name": "Xsky", "alternateName": "엑스스카이", "url": "https://iclu0619.github.io/xsky-game/", "image": "https://iclu0619.github.io/xsky-game/og.jpg", "description": "설치 없이 크롬에서 바로 하는 무료 3D 비행 시뮬레이터 Xsky. 인천·김포·제주를 비롯한 세계 110개 공항에서 경비행기부터 4발 화물기까지 17종을 조종해 보세요.", "inLanguage": "ko", "genre": ["비행 시뮬레이션", "Flight simulator"], "gamePlatform": "Web browser", "applicationCategory": "Game", "operatingSystem": "Web browser", "playMode": "SinglePlayer", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}}</script>
+<style>
+:root{--night:#21151f;--dusk:#38233a;--sand:#f6e3d3;--muted:#cfb3ab;--lamp:#ffc24a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--night);color:var(--sand);font:1rem/1.7 "Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;word-break:keep-all}
+main,footer{max-width:66rem;margin:auto;padding:0 1.25rem}
+header{position:relative;min-height:min(86vh,46rem);display:flex;align-items:flex-end;overflow:hidden}
+header img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:52% 40%}
+header::after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 35%,var(--night))}
+.intro{position:relative;z-index:1;width:100%;max-width:66rem;margin:auto auto 0;padding:0 1.25rem 2.5rem}
+h1{margin:0;font-size:clamp(2rem,6vw,3.75rem);line-height:1.15;letter-spacing:-.03em;text-wrap:balance}
+.intro p{max-width:36rem;margin:.9rem 0 1.5rem}
+.play{display:inline-block;padding:.85rem 1.75rem;border-radius:.4rem;background:var(--lamp);color:#2a1600;font-weight:700;font-size:1.1rem;text-decoration:none}
+.play:hover{background:#ffd27a} a:focus-visible,summary:focus-visible{outline:3px solid #fff;outline-offset:3px}
+small{display:block;margin-top:.7rem;color:var(--muted);font-size:.875rem}
+section{padding:2.75rem 0;border-top:1px solid #ffffff1f} section:first-child{border:0}
+h2{margin:0 0 1rem;font-size:1.6rem;letter-spacing:-.02em} p{max-width:42rem}
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(17rem,1fr));gap:1rem;margin-top:1.5rem}
+figure{margin:0} figure img{width:100%;height:auto;display:block;border-radius:.4rem} figcaption{color:var(--muted);font-size:.9rem;margin-top:.4rem}
+.fleet{list-style:none;padding:0;margin:0;columns:16rem;column-gap:2rem}
+.fleet li{display:flex;justify-content:space-between;gap:1rem;padding:.4rem 0;border-bottom:1px solid #ffffff14;break-inside:avoid} .fleet span{color:var(--muted);text-align:right;font-size:.9rem}
+table{border-collapse:collapse;width:100%;max-width:42rem} td,th{text-align:left;padding:.45rem .75rem .45rem 0;border-bottom:1px solid #ffffff14;font-weight:400} th{width:11rem;color:var(--lamp)}
+details{border-bottom:1px solid #ffffff1f;max-width:42rem} summary{cursor:pointer;padding:.8rem 0;font-weight:600} details p{margin:0 0 1rem;color:var(--muted)}
+footer{padding-top:1.5rem;padding-bottom:3rem;color:var(--muted);font-size:.8rem;border-top:1px solid #ffffff1f}
+@media(min-width:800px){header img{width:150%;max-width:none;object-position:0 30%}header::after{background:linear-gradient(90deg,#21151fd9,transparent 55%),linear-gradient(transparent 45%,var(--night))}h1{font-size:clamp(2.25rem,4vw,3.25rem);max-width:10.5em}.intro p{max-width:26rem}}
+</style>
+</head>
+<body>
+<header>
+<img src="xsky-sunset-runway.jpg" width="1980" height="1113" alt="노을 지는 활주로에서 이륙을 준비하는 여객기" fetchpriority="high">
+<div class="intro">
+<h1>브라우저에서 바로 하는 3D 비행 시뮬레이터, Xsky</h1>
+<p>설치도 가입도 없습니다. 공항과 비행기를 고르고 활주로에서 이륙하세요.</p>
+<a class="play" href="play/">무료로 비행하기</a>
+<small>처음 한 번 약 60MB를 받습니다.</small>
+</div>
+</header>
+<main>
+<section>
+<h2>김포에서 이륙해 제주에 착륙하기까지</h2>
+<p>인천, 김포, 제주를 비롯한 세계 110개 공항을 오갑니다. 엔진 반응 지연, 고도에 따른 바람, 난류, 지면효과가 조종에 그대로 영향을 줍니다. 자동조종과 계기착륙(ILS)도 쓸 수 있고, 착륙하면 S부터 D까지 등급이 나옵니다.</p>
+<div class="shots">
+<figure><img src="xsky-in-flight.jpg" width="960" height="540" loading="lazy" alt="구름 아래를 선회하는 여객기"><figcaption>외부 시점으로 보는 선회 비행</figcaption></figure>
+<figure><img src="xsky-cockpit.jpg" width="960" height="540" loading="lazy" alt="계기 화면이 켜진 조종석 내부"><figcaption>계기가 실시간으로 움직이는 조종석</figcaption></figure>
+</div>
+</section>
+<section>
+<h2>조종할 수 있는 비행기 17종</h2>
+<p>기종 이름은 모두 가상입니다. 커리어 모드에서는 비행 보상으로 하나씩 구입합니다.</p>
+<ul class="fleet"><li><b>Sparrow S17</b><span>경비행기</span></li><li><b>Martlet A30</b><span>곡예기</span></li><li><b>Kite K400</b><span>터보프롭</span></li><li><b>Bluejay BJ65</b><span>비즈니스 제트</span></li><li><b>Swallow SW190</b><span>리저널 제트</span></li><li><b>Falcrest FC320</b><span>협동체</span></li><li><b>Falcrest FC321X</b><span>협동체</span></li><li><b>Kestrel KT311</b><span>광동체 3발</span></li><li><b>Crane CR350</b><span>광동체</span></li><li><b>Tern TN79</b><span>광동체</span></li><li><b>Tern TN77W HD</b><span>광동체</span></li><li><b>Albatross AL77W</b><span>광동체</span></li><li><b>Heron HR46</b><span>광동체</span></li><li><b>Gannet GN78F</b><span>대형기</span></li><li><b>Condor C388</b><span>대형기</span></li><li><b>Arrow SST</b><span>초음속기</span></li><li><b>Heron HR80F</b><span>광동체 화물기</span></li></ul>
+</section>
+<section>
+<h2>조종 방법</h2>
+<table><tbody>
+<tr><th scope="row">W / S</th><td>기수 내림 / 올림</td></tr>
+<tr><th scope="row">A / D</th><td>왼쪽 / 오른쪽으로 기울이기</td></tr>
+<tr><th scope="row">E / Q</th><td>추력 올림 / 내림</td></tr>
+<tr><th scope="row">G, [ , ]</th><td>랜딩기어, 플랩</td></tr>
+<tr><th scope="row">Space</th><td>누르는 동안 브레이크</td></tr>
+<tr><th scope="row">C, Z</th><td>카메라 전환, 자동조종</td></tr>
+</tbody></table>
+<p>휴대폰과 태블릿에서는 화면의 조이스틱과 버튼을 씁니다.</p>
+</section>
+<section>
+<h2>자주 묻는 질문</h2>
+<details><summary>정말 무료인가요?</summary><p>네. 회원 가입이나 설치 없이 브라우저에서 바로 플레이합니다.</p></details><details><summary>어떤 브라우저가 필요한가요?</summary><p>WebGL 2를 지원하는 최신 크롬을 권장합니다. 엣지, 파이어폭스, 사파리도 WebGL 2를 지원하면 실행할 수 있습니다.</p></details><details><summary>처음 실행이 오래 걸려요.</summary><p>처음 한 번 약 60MB의 게임 파일을 받습니다. 휴대폰에서는 와이파이 사용을 권합니다.</p></details><details><summary>휴대폰에서도 되나요?</summary><p>화면 조이스틱과 버튼으로 조종할 수 있습니다. 기기 성능에 따라 느릴 수 있습니다.</p></details><details><summary>기록은 저장되나요?</summary><p>커리어와 로그북은 사용 중인 브라우저에 저장됩니다. 사이트 데이터를 지우면 함께 사라집니다.</p></details>
+</section>
+<section><h2>활주로가 비었습니다</h2><a class="play" href="play/">무료로 비행하기</a></section>
+</main>
+<footer>위성사진 Esri, Maxar, Earthstar Geographics · 지형 Mapzen, AWS Terrain Tiles · 공항 배치 © OpenStreetMap 기여자 · 기상 NOAA/NWS · 항공 교통 adsb.lol(ODbL)</footer>
+</body>
 </html>
-
