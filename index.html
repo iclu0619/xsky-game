@@ -42,6 +42,7 @@ table{border-collapse:collapse;width:100%;max-width:42rem} td,th{text-align:left
 details{border-bottom:1px solid #ffffff1f;max-width:42rem} summary{cursor:pointer;padding:.8rem 0;font-weight:600} details p{margin:0 0 1rem;color:var(--muted)}
 footer{padding-top:1.5rem;padding-bottom:3rem;color:var(--muted);font-size:.8rem;border-top:1px solid #ffffff1f}
 @media(min-width:800px){header img{width:150%;max-width:none;object-position:0 30%}header::after{background:linear-gradient(90deg,#21151fd9,transparent 55%),linear-gradient(transparent 45%,var(--night))}h1{font-size:clamp(2.25rem,4vw,3.25rem);max-width:10.5em}.intro p{max-width:26rem}}
+.login{display:inline-block;padding:.85rem .5rem;margin-left:.75rem;color:var(--sand)} [hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -50,7 +51,7 @@ footer{padding-top:1.5rem;padding-bottom:3rem;color:var(--muted);font-size:.8rem
 <div class="intro">
 <h1>브라우저에서 바로 하는 3D 비행 시뮬레이터, Xsky</h1>
 <p>설치도 가입도 없습니다. 공항과 비행기를 고르고 활주로에서 이륙하세요.</p>
-<a class="play" href="play/">무료로 비행하기</a>
+<a class="play" href="play/">무료로 비행하기</a> <a id="login" class="login" href="account/" hidden>로그인 / 계정 만들기</a>
 <small>처음 한 번 약 60MB를 받습니다.</small>
 </div>
 </header>
@@ -82,10 +83,11 @@ footer{padding-top:1.5rem;padding-bottom:3rem;color:var(--muted);font-size:.8rem
 </section>
 <section>
 <h2>자주 묻는 질문</h2>
-<details><summary>정말 무료인가요?</summary><p>네. 회원 가입이나 설치 없이 브라우저에서 바로 플레이합니다.</p></details><details><summary>어떤 브라우저가 필요한가요?</summary><p>WebGL 2를 지원하는 최신 크롬을 권장합니다. 엣지, 파이어폭스, 사파리도 WebGL 2를 지원하면 실행할 수 있습니다.</p></details><details><summary>처음 실행이 오래 걸려요.</summary><p>처음 한 번 약 60MB의 게임 파일을 받습니다. 휴대폰에서는 와이파이 사용을 권합니다.</p></details><details><summary>휴대폰에서도 되나요?</summary><p>화면 조이스틱과 버튼으로 조종할 수 있습니다. 기기 성능에 따라 느릴 수 있습니다.</p></details><details><summary>기록은 저장되나요?</summary><p>커리어와 로그북은 사용 중인 브라우저에 저장됩니다. 사이트 데이터를 지우면 함께 사라집니다.</p></details>
+<details><summary>정말 무료인가요?</summary><p>네. 회원 가입이나 설치 없이 브라우저에서 바로 플레이합니다.</p></details><details><summary>어떤 브라우저가 필요한가요?</summary><p>WebGL 2를 지원하는 최신 크롬을 권장합니다. 엣지, 파이어폭스, 사파리도 WebGL 2를 지원하면 실행할 수 있습니다.</p></details><details><summary>처음 실행이 오래 걸려요.</summary><p>처음 한 번 약 60MB의 게임 파일을 받습니다. 휴대폰에서는 와이파이 사용을 권합니다.</p></details><details><summary>휴대폰에서도 되나요?</summary><p>화면 조이스틱과 버튼으로 조종할 수 있습니다. 기기 성능에 따라 느릴 수 있습니다.</p></details><details><summary>기록은 저장되나요?</summary><p>가입하지 않으면 커리어와 로그북은 사용 중인 브라우저에 저장됩니다. 사이트 데이터를 지우면 함께 사라집니다.</p></details>
 </section>
 <section><h2>활주로가 비었습니다</h2><a class="play" href="play/">무료로 비행하기</a></section>
 </main>
-<footer>위성사진 Esri, Maxar, Earthstar Geographics · 지형 Mapzen, AWS Terrain Tiles · 공항 배치 © OpenStreetMap 기여자 · 기상 NOAA/NWS · 항공 교통 adsb.lol(ODbL)</footer>
+<footer>위성사진 Esri, Maxar, Earthstar Geographics · 지형 Mapzen, AWS Terrain Tiles · 공항 배치 © OpenStreetMap 기여자 · 기상 NOAA/NWS · 항공 교통 adsb.lol(ODbL)<br><a href="privacy/" style="color:inherit">개인정보 처리방침</a></footer>
+<script src="firebase-config.js"></script><script>document.getElementById('login').hidden = !window.XSKY_FIREBASE;</script>
 </body>
 </html>
